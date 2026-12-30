@@ -4,11 +4,13 @@ import WidgetKit
 struct AwakeEntry: TimelineEntry { let date: Date; let state: AwakeState }
 
 struct AwakeProvider: TimelineProvider {
-    func placeholder(in context: Context) -> AwakeEntry { AwakeEntry(date: .now, state: AwakeState()) }
+    func placeholder(in context: Context) -> AwakeEntry { Words.reload(); return AwakeEntry(date: .now, state: AwakeState()) }
     func getSnapshot(in context: Context, completion: @escaping (AwakeEntry) -> Void) {
+        Words.reload()
         completion(AwakeEntry(date: .now, state: context.isPreview ? AwakeState(on: true, until: .now + 3600) : .read()))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<AwakeEntry>) -> Void) {
+        Words.reload()
         let s = AwakeState.read()
         var entries = [AwakeEntry(date: .now, state: s)]
         if let u = s.until { entries.append(AwakeEntry(date: u, state: AwakeState())) }
@@ -30,7 +32,7 @@ struct PocketWidget: Widget {
 struct WidgetEntry: View {
     @Environment(\.widgetFamily) private var family
     let entry: AwakeEntry
-    var body: some View { WidgetFace(state: entry.state, wide: family != .systemSmall).containerBackground(for: .widget) { WidgetFace.background } }
+    var body: some View { WidgetFace(state: entry.state, wide: family != .systemSmall).spoken().containerBackground(for: .widget) { WidgetFace.background } }
 }
 
 struct WidgetFace: View {
@@ -69,7 +71,7 @@ struct WidgetFace: View {
             Spacer(minLength: 0)
             Text(state.on ? "Awake" : "Keep Awake").font(.system(size: 12, weight: .semibold)).foregroundStyle(state.on ? Theme.accentText : Theme.dim)
             Group {
-                if let u = state.until { Text("Until \(u.formatted(date: .omitted, time: .shortened))") } else { Text(state.on ? "No end time" : "Off") }
+                if let u = state.until { Text("Until \(u.clock)") } else { Text(state.on ? "No end time" : "Off") }
             }
             .font(.system(size: 19, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
             if !wide {

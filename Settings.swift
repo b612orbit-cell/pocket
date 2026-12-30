@@ -66,6 +66,7 @@ struct SettingsView: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .background(Theme.background)
         .ignoresSafeArea()
+        .spoken()
     }
 
     private var sidebar: some View {
@@ -165,11 +166,11 @@ struct SettingsView: View {
                     try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                     atLogin = SMAppService.mainApp.status == .enabled
                 })) { label("person.crop.circle", "Open at login", "Pocket is ready as soon as you sign in.") }
-                HStack {
-                    label("globe", "Language", "Pocket follows your Mac unless you pick one for it.")
-                    Spacer()
-                    PillButton(title: L("Change…")) { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension")!) }
-                }
+                Picker(selection: $model.language) {
+                    Text("Same as Mac").tag("")
+                    Divider()
+                    ForEach(Words.all, id: \.0) { Text(verbatim: $1).tag($0) }
+                } label: { label("globe", "Language", "Pocket follows your Mac unless you pick one for it.") }
             }
             Section {
                 Toggle(isOn: Binding(get: { model.updates.on }, set: { model.updates.turn($0) })) {

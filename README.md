@@ -17,7 +17,7 @@ Pocket lives in the menu bar. It remembers what you copy, spots passwords in tex
 - **Nothing leaves your Mac through Pocket.** Text reading and password detection run on your Mac, and nothing you copy is ever sent anywhere.
 - **It stays offline unless you turn on new version alerts.** They are off by default. When on, Pocket asks GitHub once a day for the latest version number and nothing else. It never downloads or installs anything.
 - **Passwords get extra care.** They are masked, deleted after a few minutes, and marked as hidden when you copy them again, so other clipboard apps know to skip them.
-- **The widget sees none of it.** It only knows whether Keep Awake is on.
+- **The widget sees none of it.** It only knows whether Keep Awake is on and which language to use.
 
 <details>
 <summary>How this was checked, and what it doesn't cover</summary>
@@ -54,7 +54,7 @@ Some things are outside Pocket's control:
 
 ## Languages
 
-The app comes in English, 简体中文, Español, Português (Brasil), 日本語, Bahasa Indonesia, Deutsch, Français, Русский, Italiano, 한국어 and 繁體中文. It follows your Mac's language. The translations were written and checked with AI, not by native speakers, so corrections are welcome.
+The app comes in English, 简体中文, Español, Português (Brasil), 日本語, Bahasa Indonesia, Deutsch, Français, Русский, Italiano, 한국어 and 繁體中文. It follows your Mac's language, or you can pick one in Settings › General. The translations were written and checked with AI, not by native speakers, so corrections are welcome.
 
 Password detection in images knows the word for "password" in all of them.
 

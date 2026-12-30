@@ -64,7 +64,7 @@ for p in "$APP" "$W"; do for d in languages/*.lproj; do ditto "$d" "$p/Contents/
 # 늘 같은 서명을 써야 앱을 새로 만들어도 macOS 권한이 유지된다. 서명이 없으면 멈춘다.
 SIGN=$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')
 [ -n "$SIGN" ] || { echo "No Apple Development certificate found. Add one in Xcode › Settings › Accounts."; exit 1; }
-# 앱과 위젯이 Keep Awake 상태만 나누는 자리. 이름은 서명한 팀 번호로 시작해야 한다.
+# 앱과 위젯이 Keep Awake 상태와 고른 언어만 나누는 자리. 이름은 서명한 팀 번호로 시작해야 한다.
 TEAM=$(security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject -nameopt multiline | awk '/organizationalUnitName/ {print $3}')
 [ -n "$TEAM" ] || { echo "Could not read the team ID from the certificate."; exit 1; }
 GROUP="$TEAM.local.pocket"

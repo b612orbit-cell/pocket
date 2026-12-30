@@ -168,6 +168,7 @@
 "Pocket Settings" = "Pocketの設定";
 "Pocket can't see what you copy yet." = "Pocketはまだコピー内容を読み取れません。";
 "Pocket follows your Mac unless you pick one for it." = "個別に選ばない限り、Macの言語に従います。";
+"Same as Mac" = "Macと同じ";
 "Pocket goes online only if you turn on new version alerts, and only to check the version. No account needed." = "新バージョンの通知をオンにしたときだけ接続し、バージョンの確認だけを行います。アカウントは不要です。";
 "Pocket is built to forget." = "Pocketは、忘れるように作られています。";
 "Pocket is ready as soon as you sign in." = "ログインするとすぐにPocketを使えます。";

@@ -60,6 +60,14 @@ final class Model: ObservableObject {
     @Published var coverStyle = ImageTricks.Style(rawValue: UserDefaults.standard.string(forKey: "coverStyle") ?? "") ?? .solid {
         didSet { UserDefaults.standard.set(coverStyle.rawValue, forKey: "coverStyle") }
     }
+    /// 고른 언어. 빈 글자면 Mac을 따른다.
+    @Published var language = Words.now.choice ?? "" {
+        didSet {
+            guard language != oldValue else { return }
+            Words.pick(language.isEmpty ? nil : language)
+            problem = nil   // 전 언어로 적힌 안내는 지운다
+        }
+    }
     @Published var secretLife = UserDefaults.standard.object(forKey: "secretLife") as? Double ?? 300 {
         didSet { UserDefaults.standard.set(secretLife, forKey: "secretLife"); store.secretLife = secretLife }
     }
@@ -464,6 +472,7 @@ struct PocketView: View {
         }
         .padding(PocketPanel.margin)
         .frame(maxHeight: .infinity, alignment: .top)
+        .spoken().id(model.language)   // 줄마다 직접 적은 글자까지 새로 그린다
         .onChange(of: model.opened) { searching = true }
         .onAppear { searching = true }
     }
@@ -641,7 +650,7 @@ enum Awake {
     static func left(_ until: Date, from: Date) -> String { text(max(1, Int((until.timeIntervalSince(from) / 60).rounded(.up)))) }
     /// 오늘이 아니면 요일까지 적는다.
     static func clock(_ d: Date, from: Date) -> String {
-        Calendar.current.isDate(d, inSameDayAs: from) ? d.formatted(date: .omitted, time: .shortened) : d.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        Calendar.current.isDate(d, inSameDayAs: from) ? d.clock : d.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(Words.now.locale))
     }
 }
 
@@ -829,7 +838,7 @@ struct PreviewView: View {
         return switch clip.kind {
         case .image: clip.preview
         case .files: clip.files.count == 1 ? L("1 file") : L("\(clip.files.count) files")
-        case .text: clip.text.count == 1 ? L("1 character") : L("\(clip.text.count.formatted()) characters")
+        case .text: clip.text.count == 1 ? L("1 character") : L("\(clip.text.count.formatted(.number.locale(Words.now.locale))) characters")
         }
     }
 }
@@ -1031,6 +1040,7 @@ struct DropZone: View {
         .overlay(shape.inset(by: 6).strokeBorder(Theme.accent.opacity(over ? 0 : 0.7), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
         .background { OuterShadow(shape: shape, radius: 14, y: 6) }
         .padding(24)
+        .spoken()
     }
 }
 
@@ -1044,6 +1054,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var settings: NSWindow?
     private var welcome: NSWindow?
     private var dim: Any?
+    private var spoken: Any?
     private var item: NSStatusItem!
     private var panel: PocketPanel!
     private var previewPanel: PocketPanel?
@@ -1085,6 +1096,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // 위젯에는 깨어 있는지만 알린다.
         shared = model.$awake.combineLatest(model.$awakeUntil).map { AwakeState(on: $0, until: $1) }
             .debounce(for: .seconds(0.2), scheduler: RunLoop.main).removeDuplicates().sink { $0.save() }
+
+        // 언어를 바꾸면 열려 있는 창의 이름도 바꾸고, 만들어 둔 것은 다음에 새로 만든다. 값이 다 바뀐 뒤에 본다.
+        spoken = model.$language.receive(on: DispatchQueue.main).sink { [weak self] _ in MainActor.assumeIsolated {
+            AwakeState.share(language: Words.now.choice)
+            self?.settings?.title = L("Pocket Settings"); self?.welcome?.title = L("Welcome to Pocket")
+            self?.hideZone(); self?.zone = nil
+        } }
 
         dim = model.store.$paused.sink { [weak self] in self?.item.button?.appearsDisabled = $0 }
 
@@ -1247,7 +1265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         p.onClick = { [weak self] in self?.model.look(nil) }
         let v = (panel.screen ?? NSScreen.main ?? NSScreen.screens[0]).visibleFrame, m = PocketPanel.margin
         let size = PreviewView.size(for: clip, in: v.size)
-        p.contentView = NSHostingView(rootView: PreviewView(clip: clip, size: size))
+        p.contentView = NSHostingView(rootView: PreviewView(clip: clip, size: size).spoken())
         p.setFrame(NSRect(x: v.midX - size.width / 2 - m, y: v.midY - size.height / 2 - m, width: size.width + m * 2, height: size.height + m * 2), display: true)
         p.orderFrontRegardless()
     }

@@ -38,6 +38,7 @@ struct WelcomeView: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .foregroundStyle(Theme.text).background(Theme.background)
         .ignoresSafeArea()
+        .spoken()
         .onAppear { if openedBefore == nil { openedBefore = model.opened } }
     }
 

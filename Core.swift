@@ -552,7 +552,7 @@ enum Converter {
 
     static func size(_ urls: [URL]) -> String {
         let bytes = urls.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
-        return ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        return Int64(bytes).formatted(.byteCount(style: .file).locale(Words.now.locale))
     }
 
     static func merge(_ urls: [URL]) throws -> URL {
