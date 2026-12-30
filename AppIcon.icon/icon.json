@@ -1,0 +1,100 @@
+{
+ "fill-specializations": [
+  {
+   "value": {
+    "linear-gradient": [
+     "srgb:0.61176,0.55686,0.86667,1.00000",
+     "srgb:0.49020,0.42745,0.78824,1.00000"
+    ]
+   }
+  },
+  {
+   "appearance": "dark",
+   "value": {
+    "linear-gradient": [
+     "srgb:0.16471,0.14118,0.25098,1.00000",
+     "srgb:0.08235,0.06667,0.12157,1.00000"
+    ]
+   }
+  }
+ ],
+ "groups": [
+  {
+   "layers": [
+    {
+     "image-name": "stitch.svg",
+     "name": "stitch",
+     "glass": false
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.5
+   },
+   "specular": false,
+   "translucency": {
+    "enabled": false,
+    "value": 0
+   }
+  },
+  {
+   "layers": [
+    {
+     "image-name": "front.svg",
+     "name": "front",
+     "glass": true
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.5
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0
+   }
+  },
+  {
+   "layers": [
+    {
+     "image-name": "card.svg",
+     "name": "card",
+     "glass": true
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.5
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0
+   }
+  },
+  {
+   "layers": [
+    {
+     "image-name": "back.svg",
+     "name": "back",
+     "glass": true
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.5
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0
+   }
+  }
+ ],
+ "supported-platforms": {
+  "squares": [
+   "macOS"
+  ]
+ }
+}
