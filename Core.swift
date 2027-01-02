@@ -840,8 +840,10 @@ struct ScreenText: Sendable {
         var votes = [Int](repeating: 0, count: m / n + 3)
         for i in 0..<(n - 2) { for p in places[Self.key(f, i)] ?? [] { votes[max(0, Int(p) - i) / n] += 1 } }
         let need = max(1, (n - 2) * 3 / 10)
-        let good = (0..<(votes.count - 1)).filter { votes[$0] + votes[$0 + 1] >= need }
-            .sorted { votes[$0] + votes[$0 + 1] > votes[$1] + votes[$1 + 1] }.prefix(8)
+        // Kept as small typed steps: one chained expression is too slow to type-check on older compilers.
+        let pairs: [Int] = (0..<(votes.count - 1)).map { (i: Int) -> Int in votes[i] + votes[i + 1] }
+        let enough: [Int] = pairs.indices.filter { (i: Int) -> Bool in pairs[i] >= need }
+        let good = enough.sorted { (a: Int, b: Int) -> Bool in pairs[a] > pairs[b] }.prefix(8)
         return good.compactMap { b in
             let a = max(0, b * n - n / 2), z = min(m, (b + 3) * n + n / 2)
             return a < z ? a..<z : nil
