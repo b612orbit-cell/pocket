@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag such as v1.2.2 to build Pocket and attach it to a release.
+# "Run workflow" on the Actions tab only builds, so you can try the result first.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check that the tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          count=$(grep -c "CFBundleShortVersionString</key><string>${GITHUB_REF_NAME#v}</string>" build.sh || true)
+          [ "$count" = 2 ] || { echo "Set the version in build.sh to ${GITHUB_REF_NAME#v} in both places first."; exit 1; }
+
+      - name: Build
+        run: ./build.sh --release
+
+      - name: Keep the build for testing
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v6
+        with:
+          name: Pocket
+          path: dist/Pocket.zip
+
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/Pocket.zip --clobber

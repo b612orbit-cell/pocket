@@ -1,6 +1,9 @@
 #!/bin/zsh
 # 앱을 다시 만들 때 실행: ./build.sh
+# To share the app with others: ./build.sh --release
+#   Ad-hoc signed, so no certificate name or email goes in. Leaves out the widget, which needs a team ID.
 set -euo pipefail
+RELEASE=0; [ "${1:-}" = "--release" ] && RELEASE=1
 cd "${0:A:h}"
 export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -29,7 +32,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.1</string>
+<key>CFBundleShortVersionString</key><string>1.2.2</string>
 <key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -51,7 +54,7 @@ cat > "$W/Contents/Info.plist" <<'PLIST'
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>es</string><string>pt-BR</string><string>ja</string><string>id</string><string>de</string><string>fr</string><string>ru</string><string>it</string><string>ko</string><string>zh-Hant</string></array>
 <key>CFBundlePackageType</key><string>XPC!</string>
-<key>CFBundleShortVersionString</key><string>1.2.1</string>
+<key>CFBundleShortVersionString</key><string>1.2.2</string>
 <key>CFBundleVersion</key><string>3</string>
 <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
@@ -61,6 +64,15 @@ PLIST
 # 번역: languages 폴더를 앱과 위젯에 똑같이 넣는다. 영어는 소스에 있는 글자 그대로다.
 mkdir -p "$W/Contents/Resources"
 for p in "$APP" "$W"; do for d in languages/*.lproj; do ditto "$d" "$p/Contents/Resources/${d:t}"; done; done
+if [ "$RELEASE" = 1 ]; then
+  rm -rf "$APP/Contents/PlugIns"
+  codesign --force --options runtime --timestamp=none --sign - "$APP"
+  codesign --verify --deep --strict "$APP"
+  rm -rf ./dist; mkdir -p ./dist
+  ditto -c -k --keepParent "$APP" ./dist/Pocket.zip
+  echo "Done: $PWD/dist/Pocket.zip"
+  exit 0
+fi
 # 늘 같은 서명을 써야 앱을 새로 만들어도 macOS 권한이 유지된다. 서명이 없으면 멈춘다.
 SIGN=$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')
 [ -n "$SIGN" ] || { echo "No Apple Development certificate found. Add one in Xcode › Settings › Accounts."; exit 1; }

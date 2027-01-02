@@ -9,6 +9,15 @@
 
 Pocket lives in the menu bar. It remembers what you copy, spots passwords in text **and in images**, and forgets everything when you lock the screen or quit.
 
+## Download
+
+**[Download Pocket](https://github.com/b612orbit-cell/pocket/releases/latest/download/Pocket.zip)** for Apple silicon Macs with macOS 26.
+
+1. Unzip it, move `Pocket.app` to Applications and open it. macOS blocks it, because Pocket isn't notarized by Apple.
+2. Open System Settings › Privacy & Security, scroll down and click **Open Anyway**.
+
+The download leaves out the Keep Awake widget, which needs a signing certificate. macOS may also ask for Accessibility and Screen Recording access again after an update. [Build it yourself](#build-it) to avoid both.
+
 ## Private by design
 
 **No logs. No account. No analytics. Offline unless you say so.**
